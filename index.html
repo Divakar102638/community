@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAFE HER - Community Network</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; margin: 0; padding: 0; background-color: #f4f7f6; display: flex; flex-direction: column; align-items: center; }
+        header { background-color: #d32f2f; color: white; width: 100%; padding: 1rem 0; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+        #map { height: 60vh; width: 90%; margin-top: 20px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .controls { margin: 20px; text-align: center; }
+        button { background-color: #d32f2f; color: white; border: none; padding: 12px 25px; font-size: 16px; border-radius: 30px; cursor: pointer; transition: background 0.3s; }
+        button:hover { background-color: #b71c1c; }
+        .info-window { padding: 10px; color: #333; }
+        .dir-btn { background: #2e7d32; margin-top: 10px; font-size: 12px; padding: 8px 15px; border: none; color: white; border-radius: 5px; cursor: pointer; }
+    </style>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body onload="initMap()">
+
+    <header>
+        <h1>SAFE HER Community</h1>
+    </header>
+
+    <div class="controls">
+        <p>Current Safe Node: <strong>Chirala, AP</strong></p>
+        <button onclick="findNearbyUsers()">Scan for Nearby Guardians</button>
+    </div>
+
+    <div id="map"></div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        let map;
+        let infoWindow;
+        
+        // Correct Coordinates for Chirala/Bapatla area
+        const myLocation = { lat: 15.8124, lng: 80.3551 };
+
+        const communityUsers = [
+            { id: 1, name: "Sita", lat: 15.8150, lng: 80.3600, status: "Active" },
+            { id: 2, name: "Lakshmi", lat: 15.8100, lng: 80.3500, status: "Active" },
+            { id: 3, name: "Anjali", lat: 15.8200, lng: 80.3580, status: "Active" }
+        ];
+
+        function initMap() {
+            map = L.map('map').setView([myLocation.lat, myLocation.lng], 15);
+            
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            }).addTo(map);
+
+            // Blue-ish marker for YOU
+            L.marker([myLocation.lat, myLocation.lng], {
+                title: "Your Current Position"
+            }).addTo(map).bindPopup("Your Current Position").openPopup();
+        }
+
+        function findNearbyUsers() {
+            communityUsers.forEach(user => {
+                // Green-ish default Leaflet marker
+                const marker = L.marker([user.lat, user.lng], {
+                    title: user.name
+                }).addTo(map);
+
+                const contentString = `
+                    <div class="info-window">
+                        <h3>${user.name}</h3>
+                        <p>Status: ${user.status}</p>
+                        <button class="dir-btn" onclick="getDirections(${user.lat}, ${user.lng})">
+                            Open Navigation
+                        </button>
+                    </div>
+                `;
+
+                marker.bindPopup(contentString).openPopup();
+            });
+        }
+
+        function getDirections(destLat, destLng) {
+            const url = `https://www.google.com/maps/dir/?api=1&origin=${myLocation.lat},${myLocation.lng}&destination=${destLat},${destLng}&travelmode=walking`;
+            window.open(url, '_blank');
+        }
+    </script>
+
+</body>
+</html>
